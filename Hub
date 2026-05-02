@@ -1,0 +1,157 @@
+local LibraryUrl = "https://raw.githubusercontent.com/Vovabro46/trash/refs/heads/main/Test.lua"
+
+local Library
+local Success = pcall(function()
+	Library = loadstring(game:HttpGet(LibraryUrl))()
+end)
+
+if not Success or not Library then
+	warn("❌ Error loading UI library!")
+	return
+end
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+
+----------------------------------------------------------------
+-- 🎨 THEME
+----------------------------------------------------------------
+if Library.UpdateTheme then
+	Library:UpdateTheme("Accent", Color3.fromRGB(255,255,255))
+	Library:UpdateTheme("Background", Color3.fromRGB(15,15,15))
+	Library:UpdateTheme("Sidebar", Color3.fromRGB(20,20,20))
+	Library:UpdateTheme("Groupbox", Color3.fromRGB(25,25,25))
+	Library:UpdateTheme("Text", Color3.fromRGB(255,255,255))
+end
+
+Library:Watermark("Qubix Hub")
+
+----------------------------------------------------------------
+-- 🪟 WINDOW
+----------------------------------------------------------------
+local Window = Library:Window("Qubix Hub")
+
+pcall(function()
+	if Window.SetSubtitle then
+		Window:SetSubtitle("By gunawanrizky")
+	end
+end)
+
+----------------------------------------------------------------
+-- 📑 TAB
+----------------------------------------------------------------
+Window:Section("Main Control")
+
+local MainTab = Window:Tab("Main", "eye")
+local MainPage = MainTab:SubTab("Dashboard")
+
+local SettingsTab = Window:Tab("Settings", "settings")
+local SettingsPage = SettingsTab:SubTab("UI")
+
+----------------------------------------------------------------
+-- 📦 GROUPBOX
+----------------------------------------------------------------
+local MainGroup = MainPage:Groupbox("Main System", "Left")
+local InfoGroup = MainPage:Groupbox("Main System", "Right")
+
+----------------------------------------------------------------
+-- 👤 PROFILE PLAYER (CLEAN + STABLE)
+----------------------------------------------------------------
+task.spawn(function()
+	task.wait(1)
+
+	local image = Players:GetUserThumbnailAsync(
+		LocalPlayer.UserId,
+		Enum.ThumbnailType.HeadShot,
+		Enum.ThumbnailSize.Size420x420
+	)
+
+	if image then
+		pcall(function()
+			if InfoGroup.AddImage then
+				InfoGroup:AddImage(image)
+			end
+		end)
+	end
+
+	InfoGroup:AddLabel("Name     : " .. LocalPlayer.Name)
+	InfoGroup:AddLabel("Display  : " .. LocalPlayer.DisplayName)
+	InfoGroup:AddLabel("UserID   : " .. LocalPlayer.UserId)
+	InfoGroup:AddLabel("Account  : " .. LocalPlayer.AccountAge .. " days")
+
+	local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+	local humanoid = char:FindFirstChildOfClass("Humanoid")
+
+	InfoGroup:AddLabel("Status   : " .. (humanoid and "Loaded ✔" or "Missing ❌"))
+	InfoGroup:AddLabel("Team     : " .. (LocalPlayer.Team and LocalPlayer.Team.Name or "None"))
+end)
+
+----------------------------------------------------------------
+-- ⚙️ FEATURES
+----------------------------------------------------------------
+MainGroup:AddToggle({ Title = "Auto Farm", Default = false })
+MainGroup:AddToggle({ Title = "Auto Attack", Default = false })
+
+MainGroup:AddSlider({
+	Title = "WalkSpeed",
+	Min = 16,
+	Max = 120,
+	Default = 16,
+	Callback = function(v)
+		local char = LocalPlayer.Character
+		if char and char:FindFirstChild("Humanoid") then
+			char.Humanoid.WalkSpeed = v
+		end
+	end
+})
+
+MainGroup:AddButton({
+	Title = "Execute",
+	Callback = function()
+		Library:Notify("Executed", "Success", 2)
+	end
+})
+
+----------------------------------------------------------------
+-- ⚙️ SETTINGS
+----------------------------------------------------------------
+local UIGroup = SettingsPage:Groupbox("Interface", "Left")
+
+UIGroup:AddToggle({
+	Title = "Watermark",
+	Default = true,
+	Callback = function(v)
+		if Library.WatermarkSettings then
+			Library.WatermarkSettings.Enabled = v
+		end
+	end
+})
+
+UIGroup:AddButton({
+	Title = "Unload UI",
+	Callback = function()
+		for _, v in pairs(CoreGui:GetChildren()) do
+			if v:IsA("ScreenGui") then
+				v:Destroy()
+			end
+		end
+	end
+})
+
+----------------------------------------------------------------
+-- 💬 DISCORD
+----------------------------------------------------------------
+local DiscordGroup = SettingsPage:Groupbox("Community", "Right")
+
+DiscordGroup:AddLabel("discord.gg/qrFXZcFrE")
+
+DiscordGroup:AddButton({
+	Title = "Copy Invite",
+	Callback = function()
+		if setclipboard then
+			setclipboard("https://discord.gg/qrFXZcFrE")
+		end
+		Library:Notify("Copied", "Discord link copied!", 2)
+	end
+})
